@@ -8,6 +8,7 @@ import { getRecentSearches, addRecentSearch, removeRecentSearch, clearRecentSear
 import { groupResultsForDisplay, FILTER_DEFS, parseFilterPrefix, filterResultsByType, countByType } from "../data/searchDisplayOrder.js";
 import { resolveVocabBookTitle } from "../data/vocabSearch.js";
 import { applySearchConfig, getSearchConfig, getDisabledViews } from "../services/settingsStore.js";
+import { appEvents, AppEvents } from "../core/appEvents.js";
 import {
   HighlightedText,
   KbdCombo,
@@ -16,6 +17,7 @@ import { buildQuickCommands, mapDefaultTypeToFilter, normVi } from "./globalSear
 
 export default function GlobalSearch({ books, onNavigate, onOpenBook }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [voiceMode, setVoiceMode] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -24,6 +26,10 @@ export default function GlobalSearch({ books, onNavigate, onOpenBook }) {
     try { return mapDefaultTypeToFilter(getSearchConfig().defaultType); } catch { return "all"; }
   });
   const inputRef = useRef(null);
+  const voiceModeRef = useRef(voiceMode);
+  voiceModeRef.current = voiceMode;
+  const resultsRef = useRef([]);
+  const resultClickRef = useRef(null);
 
   // Tách prefix lọc "sach: ..." và mode lệnh ">..." khỏi query thô
   const parsed = useMemo(() => parseFilterPrefix(query), [query]);
@@ -107,7 +113,24 @@ export default function GlobalSearch({ books, onNavigate, onOpenBook }) {
         setIsOpen(false);
       }
     };
-    const handleOpenEvent = () => setIsOpen(true);
+    const handleOpenEvent = (event) => {
+      const detail = event?.detail;
+      if (detail?.voice) {
+        setVoiceMode(true);
+        setQuery(String(detail.query || ""));
+        setActiveFilter("all");
+        setResults([]);
+        resultsRef.current = [];
+        setSelectedIndex(0);
+      } else {
+        setVoiceMode(false);
+        if (typeof detail?.query === "string") {
+          setQuery(detail.query);
+          setSelectedIndex(0);
+        }
+      }
+      setIsOpen(true);
+    };
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("sgk:open-global-search", handleOpenEvent);
     return () => {
@@ -115,6 +138,11 @@ export default function GlobalSearch({ books, onNavigate, onOpenBook }) {
       window.removeEventListener("sgk:open-global-search", handleOpenEvent);
     };
   }, []);
+
+  useEffect(() => {
+    appEvents.emit(AppEvents.GLOBAL_SEARCH_VOICE_STATE, { active: isOpen && voiceMode });
+    if (!isOpen && voiceMode) setVoiceMode(false);
+  }, [isOpen, voiceMode]);
 
   // Focus input when opened + refresh recent
   useEffect(() => {
@@ -554,6 +582,14 @@ export default function GlobalSearch({ books, onNavigate, onOpenBook }) {
     const limited = searchResults.slice(0, Math.max(10, Math.min(1000, Number(searchCfg.maxResults) || 100)));
     setResults(limited);
     setSelectedIndex(0);
+    if (voiceModeRef.current && isOpenRef.current) {
+      const orderedResults = groupResultsForDisplay(limited).flatResults;
+      appEvents.emit(AppEvents.GLOBAL_SEARCH_VOICE_RESULTS, {
+        query: q,
+        count: orderedResults.length,
+        results: orderedResults.slice(0, 5).map(({ title, subtitle }) => ({ title, subtitle })),
+      });
+    }
     // Bổ sung async từ IDB (sau migrate LS trống): merge thêm kết quả board mà không trùng id
     if (canNav("whiteboard")) {
     try {
@@ -700,6 +736,36 @@ export default function GlobalSearch({ books, onNavigate, onOpenBook }) {
     result.action();
     setIsOpen(false);
   };
+  resultsRef.current = flatResults;
+  resultClickRef.current = handleResultClick;
+
+  useEffect(() => {
+    const offQuery = appEvents.on(AppEvents.GLOBAL_SEARCH_VOICE_QUERY, (detail) => {
+      if (!isOpenRef.current || !voiceModeRef.current) return;
+      const nextQuery = String(detail?.query || "").trim();
+      if (!nextQuery) return;
+      setQuery(nextQuery);
+      setActiveFilter("all");
+      setResults([]);
+      resultsRef.current = [];
+      setSelectedIndex(0);
+    });
+    const offSelect = appEvents.on(AppEvents.GLOBAL_SEARCH_VOICE_SELECT, (detail) => {
+      if (!isOpenRef.current || !voiceModeRef.current) return;
+      const index = Number(detail?.index);
+      const result = Number.isInteger(index) && index >= 0 ? resultsRef.current[index] : null;
+      if (!result) {
+        appEvents.emit(AppEvents.VOICE_ANNOUNCE, { text: "Không có kết quả ở số đó. Bạn hãy chọn lại." });
+        return;
+      }
+      setSelectedIndex(index);
+      resultClickRef.current?.(result);
+    });
+    const offClose = appEvents.on(AppEvents.GLOBAL_SEARCH_VOICE_CLOSE, () => {
+      if (isOpenRef.current && voiceModeRef.current) setIsOpen(false);
+    });
+    return () => { offQuery(); offSelect(); offClose(); };
+  }, []);
 
   const handleSelectRecent = (term) => {
     setQuery(term);
@@ -951,6 +1017,7 @@ export default function GlobalSearch({ books, onNavigate, onOpenBook }) {
                           onClick={() => handleResultClick(result)}
                           onMouseEnter={() => setSelectedIndex(currentFlat)}
                         >
+                          {voiceMode && <span className="global-search-voice-index" aria-hidden="true">{currentFlat + 1}</span>}
                           <span className="global-search-result-icon">{result.icon}</span>
                           <div className="global-search-result-content">
                             <div className="global-search-result-title"><HighlightedText text={result.title} query={effectiveQuery} /></div>

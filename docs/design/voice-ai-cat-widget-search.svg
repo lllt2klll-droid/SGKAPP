@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+  <title id="title">Mèo trợ lý nổi mở Ctrl+K và tự nhập nội dung tìm kiếm</title>
+  <desc id="desc">Mockup theme sáng và tối: thẻ trợ lý chính là một chú mèo có thể nghiêng đầu, vẫy đuôi, chớp mắt và hiện chữ Meo; thanh tìm kiếm Ctrl+K mở riêng với nội dung Phép nhân được tự nhập.</desc>
+  <defs>
+    <linearGradient id="page" x2="1" y2="1"><stop stop-color="#f6f5ff"/><stop offset="1" stop-color="#eaf3ff"/></linearGradient>
+    <linearGradient id="purple" x2="1" y2="1"><stop stop-color="#9a72ff"/><stop offset="1" stop-color="#6551e8"/></linearGradient>
+    <linearGradient id="dark" x2="0" y2="1"><stop stop-color="#24273c"/><stop offset="1" stop-color="#171a2c"/></linearGradient>
+    <filter id="shadow" x="-25%" y="-20%" width="150%" height="155%"><feDropShadow dx="0" dy="13" stdDeviation="15" flood-color="#262c52" flood-opacity=".2"/></filter>
+    <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="12"/></filter>
+    <style>
+      .cat-float { animation: float 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .head-turn { animation: tilt 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 78%; }
+      .tail-wag { animation: wag 1.15s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 12% 84%; }
+      .blink { animation: blink 4.7s infinite; transform-box: fill-box; transform-origin: center; }
+      .bubble { animation: pop 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: left bottom; }
+      .wave { animation: wave .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+      @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+      @keyframes tilt { 0%,18%,100% { transform: rotate(0) } 28%,40% { transform: rotate(-8deg) } 52%,65% { transform: rotate(5deg) } }
+      @keyframes wag { from { transform: rotate(-12deg) } to { transform: rotate(13deg) } }
+      @keyframes blink { 0%,43%,47%,100% { transform: scaleY(1) } 45% { transform: scaleY(.1) } }
+      @keyframes pop { 0%,12%,72%,100% { transform: scale(.88); opacity:0 } 18%,60% { transform: scale(1); opacity:1 } }
+      @keyframes wave { from { transform: scaleY(.65) } to { transform: scaleY(1.3) } }
+      @media (prefers-reduced-motion: reduce) {
+        .cat-float,.head-turn,.tail-wag,.blink,.bubble,.wave { animation: none }
+      }
+      text { font-family: "Segoe UI", Arial, sans-serif }
+    </style>
+  </defs>
+  <rect width="1200" height="820" rx="30" fill="url(#page)"/>
+  <text x="54" y="58" fill="#222343" font-size="26" font-weight="700">MÈO TRỢ LÝ NỔI · LUỒNG TÌM KIẾM BẰNG GIỌNG NÓI</text>
+  <text x="54" y="85" fill="#6f7691" font-size="14">“Mở thanh tìm kiếm, tìm phép nhân” → Ctrl+K mở · ô tìm tự được điền · mèo ở lại trên thẻ trợ lý</text>
+
+  <!-- Light theme app -->
+  <rect x="48" y="112" width="536" height="650" rx="24" fill="#fff" filter="url(#shadow)"/>
+  <rect x="48" y="112" width="536" height="55" rx="24" fill="#fcfbff"/>
+  <path d="M48 145h536v22H48z" fill="#fcfbff"/>
+  <circle cx="76" cy="139" r="6" fill="#ffb5ab"/><circle cx="96" cy="139" r="6" fill="#ffd47a"/><circle cx="116" cy="139" r="6" fill="#7ad9ae"/>
+  <text x="143" y="144" fill="#757b94" font-size="11">SGK Teacher Workspace</text>
+  <rect x="48" y="167" width="536" height="595" fill="#f8f8fc"/>
+  <rect x="48" y="167" width="128" height="595" fill="#f1f0f8"/>
+  <text x="68" y="200" fill="#777d95" font-size="9" font-weight="700">THƯ VIỆN</text>
+  <rect x="64" y="214" width="95" height="28" rx="8" fill="#e9e3ff"/>
+  <text x="77" y="232" fill="#654bd2" font-size="10" font-weight="700">Tổng quan</text>
+  <text x="77" y="264" fill="#777d95" font-size="10">Thư viện sách</text>
+  <text x="77" y="293" fill="#777d95" font-size="10">Giáo án</text>
+  <text x="77" y="322" fill="#777d95" font-size="10">Từ vựng</text>
+  <text x="198" y="202" fill="#30334e" font-size="15" font-weight="700">Tổng quan</text>
+  <rect x="198" y="216" width="348" height="9" rx="4" fill="#e9eaf2"/>
+  <rect x="198" y="239" width="155" height="82" rx="12" fill="#fff" stroke="#eeeeF5"/>
+  <rect x="365" y="239" width="181" height="82" rx="12" fill="#fff" stroke="#eeeeF5"/>
+  <rect x="213" y="254" width="70" height="7" rx="3" fill="#e9e7f2"/>
+  <rect x="213" y="273" width="45" height="18" rx="5" fill="#ddd5ff"/>
+  <rect x="380" y="254" width="82" height="7" rx="3" fill="#e9e7f2"/>
+  <rect x="380" y="273" width="60" height="18" rx="5" fill="#d7efff"/>
+  <rect x="198" y="338" width="348" height="117" rx="12" fill="#fff" stroke="#eeeeF5"/>
+  <text x="215" y="363" fill="#454962" font-size="11" font-weight="700">Đọc tiếp gần đây</text>
+  <rect x="215" y="377" width="50" height="62" rx="6" fill="#f1e7d8"/>
+  <rect x="274" y="382" width="200" height="8" rx="4" fill="#e8e9f1"/>
+  <rect x="274" y="400" width="173" height="7" rx="3" fill="#eff0f5"/>
+  <rect x="274" y="418" width="140" height="7" rx="3" fill="#eff0f5"/>
+
+  <!-- Ctrl+K dialog, light -->
+  <rect x="177" y="167" width="407" height="595" fill="#22213a" opacity=".18"/>
+  <rect x="199" y="267" width="353" height="258" rx="17" fill="#fff" filter="url(#shadow)"/>
+  <rect x="216" y="284" width="319" height="47" rx="11" fill="#fbfaff" stroke="#d9d3ef"/>
+  <circle cx="235" cy="307" r="7" fill="none" stroke="#8274be" stroke-width="1.7"/>
+  <path d="m240 312 5 5" stroke="#8274be" stroke-width="1.7" stroke-linecap="round"/>
+  <text x="256" y="311" fill="#33364f" font-size="13">phép nhân</text>
+  <rect x="479" y="294" width="44" height="25" rx="6" fill="#f0eef7"/>
+  <text x="501" y="311" text-anchor="middle" fill="#737991" font-size="9">Ctrl K</text>
+  <text x="218" y="354" fill="#858ba0" font-size="9" font-weight="700">KẾT QUẢ · NÓI “SỐ 1” HOẶC “THỨ NHẤT”</text>
+  <rect x="213" y="364" width="326" height="39" rx="9" fill="#eee9ff"/>
+  <circle cx="233" cy="383" r="11" fill="url(#purple)"/><text x="233" y="387" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">1</text>
+  <text x="252" y="381" fill="#37354e" font-size="10" font-weight="700">Phép nhân — Toán 3</text>
+  <text x="252" y="395" fill="#858ba0" font-size="9">Bài học · Thư viện sách</text>
+  <rect x="213" y="409" width="326" height="39" rx="9" fill="#fff"/>
+  <circle cx="233" cy="428" r="11" fill="#eeedf4"/><text x="233" y="432" text-anchor="middle" fill="#6f748b" font-size="10" font-weight="700">2</text>
+  <text x="252" y="426" fill="#4a4e66" font-size="10" font-weight="600">Bảng nhân — Toán 3</text>
+  <text x="252" y="440" fill="#858ba0" font-size="9">Chủ đề · Tài liệu</text>
+  <rect x="213" y="454" width="326" height="39" rx="9" fill="#fff"/>
+  <circle cx="233" cy="473" r="11" fill="#eeedf4"/><text x="233" y="477" text-anchor="middle" fill="#6f748b" font-size="10" font-weight="700">3</text>
+  <text x="252" y="471" fill="#4a4e66" font-size="10" font-weight="600">Luyện tập phép nhân</text>
+  <text x="252" y="485" fill="#858ba0" font-size="9">Phiếu học tập · Lớp 3</text>
+
+  <!-- The assistant card is the cat, not a chat panel -->
+  <rect x="340" y="535" width="224" height="204" rx="22" fill="#fff" stroke="#e9e5f4" filter="url(#shadow)"/>
+  <rect x="350" y="545" width="204" height="184" rx="17" fill="#faf8ff"/>
+  <circle cx="452" cy="638" r="76" fill="#9884ff" opacity=".18" filter="url(#softGlow)"/>
+  <circle cx="452" cy="638" r="67" fill="none" stroke="#b6a4ff" stroke-width="1.7" opacity=".7"/>
+  <g class="cat-float">
+    <path class="tail-wag" d="M485 678c27 11 31 30 18 39-7 5-15 2-17-4" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+    <ellipse cx="451" cy="685" rx="36" ry="25" fill="#fff" stroke="#e1e3ed" stroke-width="1.3"/>
+    <g class="head-turn">
+      <path d="M420 635 423 601 448 617 473 601 481 637Z" fill="#fff" stroke="#e1e3ed" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="m429 614 12 9-15 1zm36 0-12 9 15 1z" fill="#efabc4"/>
+      <ellipse cx="451" cy="645" rx="36" ry="31" fill="#fff" stroke="#e1e3ed" stroke-width="1.7"/>
+      <path class="blink" d="M434 645q5-6 10 0" fill="none" stroke="#30344e" stroke-width="2.7" stroke-linecap="round"/>
+      <path class="blink" d="M458 645q5-6 10 0" fill="none" stroke="#30344e" stroke-width="2.7" stroke-linecap="round"/>
+      <path d="m446 653 5 4 5-4q-5-3-10 0" fill="#e88eac"/>
+      <path d="M451 657q-4 5-9 2m9-2q4 5 9 2" fill="none" stroke="#555970" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M419 650h-14m15 6-14 3m69-9h14m-15 6 14 3" fill="none" stroke="#b9bfd0" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="433" cy="655" r="3" fill="#f0bfd0"/><circle cx="469" cy="655" r="3" fill="#f0bfd0"/>
+    </g>
+  </g>
+  <g class="bubble">
+    <rect x="468" y="558" width="76" height="28" rx="14" fill="#fff" stroke="#ddd4ff"/>
+    <path d="m477 581-4 8 12-6" fill="#fff" stroke="#ddd4ff" stroke-linejoin="round"/>
+    <text x="506" y="577" text-anchor="middle" fill="#7658dc" font-size="11" font-weight="700">Meo! ✦</text>
+  </g>
+  <rect x="360" y="703" width="184" height="23" rx="11" fill="#eee9ff"/>
+  <circle cx="375" cy="714" r="4" fill="#7a5bea"/>
+  <text x="387" y="718" fill="#684dd2" font-size="9" font-weight="700">ĐANG TÌM · NÓI “SỐ 1” ĐỂ MỞ</text>
+
+  <!-- Dark theme app -->
+  <rect x="616" y="112" width="536" height="650" rx="24" fill="url(#dark)" filter="url(#shadow)"/>
+  <rect x="616" y="112" width="536" height="55" rx="24" fill="#292c42"/>
+  <path d="M616 145h536v22H616z" fill="#292c42"/>
+  <circle cx="644" cy="139" r="6" fill="#ff928b"/><circle cx="664" cy="139" r="6" fill="#ffd36f"/><circle cx="684" cy="139" r="6" fill="#6fd7a7"/>
+  <text x="711" y="144" fill="#b9bdd1" font-size="11">SGK Teacher Workspace</text>
+  <rect x="616" y="167" width="536" height="595" fill="#1c1f31"/>
+  <rect x="616" y="167" width="128" height="595" fill="#24273a"/>
+  <text x="636" y="200" fill="#9298b1" font-size="9" font-weight="700">THƯ VIỆN</text>
+  <rect x="632" y="214" width="95" height="28" rx="8" fill="#3c3556"/>
+  <text x="645" y="232" fill="#d0c3ff" font-size="10" font-weight="700">Tổng quan</text>
+  <text x="645" y="264" fill="#a0a5bc" font-size="10">Thư viện sách</text>
+  <text x="645" y="293" fill="#a0a5bc" font-size="10">Giáo án</text>
+  <text x="645" y="322" fill="#a0a5bc" font-size="10">Từ vựng</text>
+  <text x="766" y="202" fill="#ecebfa" font-size="15" font-weight="700">Tổng quan</text>
+  <rect x="766" y="216" width="348" height="9" rx="4" fill="#35394e"/>
+  <rect x="766" y="239" width="155" height="82" rx="12" fill="#292c40" stroke="#363a50"/>
+  <rect x="933" y="239" width="181" height="82" rx="12" fill="#292c40" stroke="#363a50"/>
+  <rect x="781" y="254" width="70" height="7" rx="3" fill="#41455a"/>
+  <rect x="781" y="273" width="45" height="18" rx="5" fill="#41385f"/>
+  <rect x="948" y="254" width="82" height="7" rx="3" fill="#41455a"/>
+  <rect x="948" y="273" width="60" height="18" rx="5" fill="#30495d"/>
+  <rect x="766" y="338" width="348" height="117" rx="12" fill="#292c40" stroke="#363a50"/>
+  <text x="783" y="363" fill="#c6c8d8" font-size="11" font-weight="700">Đọc tiếp gần đây</text>
+  <rect x="783" y="377" width="50" height="62" rx="6" fill="#665946"/>
+  <rect x="842" y="382" width="200" height="8" rx="4" fill="#41455a"/>
+  <rect x="842" y="400" width="173" height="7" rx="3" fill="#35394d"/>
+  <rect x="842" y="418" width="140" height="7" rx="3" fill="#35394d"/>
+
+  <!-- Ctrl+K dialog, dark -->
+  <rect x="744" y="167" width="407" height="595" fill="#080a12" opacity=".35"/>
+  <rect x="766" y="267" width="353" height="258" rx="17" fill="#292c42" stroke="#41455d" filter="url(#shadow)"/>
+  <rect x="783" y="284" width="319" height="47" rx="11" fill="#23263a" stroke="#65558e"/>
+  <circle cx="802" cy="307" r="7" fill="none" stroke="#b2a1ed" stroke-width="1.7"/>
+  <path d="m807 312 5 5" stroke="#b2a1ed" stroke-width="1.7" stroke-linecap="round"/>
+  <text x="823" y="311" fill="#f0eefb" font-size="13">phép nhân</text>
+  <rect x="1046" y="294" width="44" height="25" rx="6" fill="#3a3e55"/>
+  <text x="1068" y="311" text-anchor="middle" fill="#c1c5d8" font-size="9">Ctrl K</text>
+  <text x="785" y="354" fill="#a2a7be" font-size="9" font-weight="700">KẾT QUẢ · NÓI “SỐ 1” HOẶC “THỨ NHẤT”</text>
+  <rect x="780" y="364" width="326" height="39" rx="9" fill="#3b3457"/>
+  <circle cx="800" cy="383" r="11" fill="url(#purple)"/><text x="800" y="387" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">1</text>
+  <text x="819" y="381" fill="#f0ebff" font-size="10" font-weight="700">Phép nhân — Toán 3</text>
+  <text x="819" y="395" fill="#b3b7cb" font-size="9">Bài học · Thư viện sách</text>
+  <rect x="780" y="409" width="326" height="39" rx="9" fill="#2d3045"/>
+  <circle cx="800" cy="428" r="11" fill="#41465e"/><text x="800" y="432" text-anchor="middle" fill="#d5d7e5" font-size="10" font-weight="700">2</text>
+  <text x="819" y="426" fill="#d7d9e7" font-size="10" font-weight="600">Bảng nhân — Toán 3</text>
+  <text x="819" y="440" fill="#a4a9bf" font-size="9">Chủ đề · Tài liệu</text>
+  <rect x="780" y="454" width="326" height="39" rx="9" fill="#2d3045"/>
+  <circle cx="800" cy="473" r="11" fill="#41465e"/><text x="800" y="477" text-anchor="middle" fill="#d5d7e5" font-size="10" font-weight="700">3</text>
+  <text x="819" y="471" fill="#d7d9e7" font-size="10" font-weight="600">Luyện tập phép nhân</text>
+  <text x="819" y="485" fill="#a4a9bf" font-size="9">Phiếu học tập · Lớp 3</text>
+
+  <!-- Dark cat assistant card -->
+  <rect x="908" y="535" width="224" height="204" rx="22" fill="#30334a" stroke="#494d65" filter="url(#shadow)"/>
+  <rect x="918" y="545" width="204" height="184" rx="17" fill="#25283c"/>
+  <circle cx="1020" cy="638" r="76" fill="#9d85ff" opacity=".16" filter="url(#softGlow)"/>
+  <circle cx="1020" cy="638" r="67" fill="none" stroke="#8e7bd8" stroke-width="1.7" opacity=".7"/>
+  <g class="cat-float">
+    <path class="tail-wag" d="M1053 678c27 11 31 30 18 39-7 5-15 2-17-4" fill="none" stroke="#36394f" stroke-width="11" stroke-linecap="round"/>
+    <ellipse cx="1019" cy="685" rx="36" ry="25" fill="#34384f" stroke="#50556d" stroke-width="1.3"/>
+    <g class="head-turn">
+      <path d="M988 635 991 601 1016 617 1041 601 1049 637Z" fill="#34384f" stroke="#50556d" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="m997 614 12 9-15 1zm36 0-12 9 15 1z" fill="#a781b5"/>
+      <ellipse cx="1019" cy="645" rx="36" ry="31" fill="#34384f" stroke="#50556d" stroke-width="1.7"/>
+      <path class="blink" d="M1002 645q5-6 10 0" fill="none" stroke="#f1efff" stroke-width="2.7" stroke-linecap="round"/>
+      <path class="blink" d="M1026 645q5-6 10 0" fill="none" stroke="#f1efff" stroke-width="2.7" stroke-linecap="round"/>
+      <path d="m1014 653 5 4 5-4q-5-3-10 0" fill="#e99cb9"/>
+      <path d="M1019 657q-4 5-9 2m9-2q4 5 9 2" fill="none" stroke="#d3d5e5" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M987 650h-14m15 6-14 3m69-9h14m-15 6 14 3" fill="none" stroke="#777e98" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="1001" cy="655" r="3" fill="#976c8e"/><circle cx="1037" cy="655" r="3" fill="#976c8e"/>
+    </g>
+  </g>
+  <g class="bubble">
+    <rect x="1036" y="558" width="76" height="28" rx="14" fill="#383550" stroke="#65588d"/>
+    <path d="m1045 581-4 8 12-6" fill="#383550" stroke="#65588d" stroke-linejoin="round"/>
+    <text x="1074" y="577" text-anchor="middle" fill="#d2c3ff" font-size="11" font-weight="700">Meo! ✦</text>
+  </g>
+  <rect x="928" y="703" width="184" height="23" rx="11" fill="#40395c"/>
+  <circle cx="943" cy="714" r="4" fill="#b39dff"/>
+  <text x="955" y="718" fill="#d2c5ff" font-size="9" font-weight="700">ĐANG TÌM · NÓI “SỐ 1” ĐỂ MỞ</text>
+
+  <text x="316" y="791" text-anchor="middle" fill="#6f7390" font-size="11" font-weight="700">THEME SÁNG · THẺ TRỢ LÝ LÀ MÈO TRẮNG</text>
+  <text x="884" y="791" text-anchor="middle" fill="#6f7390" font-size="11" font-weight="700">THEME TỐI · THẺ TRỢ LÝ LÀ MÈO ĐEN</text>
+</svg>

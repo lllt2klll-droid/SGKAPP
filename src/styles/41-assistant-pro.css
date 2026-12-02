@@ -27,6 +27,114 @@
 }
 @keyframes aiaPulse { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.18); opacity: 0; } }
 
+.aia-cat-widget { position: relative; width: 72px; height: 72px; }
+.aia-fab.pro.aia-cat-button {
+  width: 72px;
+  height: 72px;
+  padding: 5px;
+  overflow: visible;
+  background: radial-gradient(circle at 50% 35%, var(--surface) 0%, var(--surface-soft) 65%, var(--color-action-soft, var(--primary-light)) 100%) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 0 8px 26px rgba(37, 45, 80, .2), var(--shadow-md) !important;
+}
+.aia-fab.pro.aia-cat-button:hover { background: var(--surface) !important; }
+.aia-cat-avatar { width: 58px; height: 58px; overflow: visible; animation: aiaCatFloat 3s ease-in-out infinite; }
+.aia-cat-fur,
+.aia-cat-body { fill: var(--aia-cat-fur, #fff); stroke: var(--aia-cat-outline, #e1e4ee); stroke-width: 2; stroke-linejoin: round; }
+.aia-cat-tail { fill: none; stroke: var(--aia-cat-fur, #fff); stroke-width: 9; stroke-linecap: round; }
+.aia-cat-ear { fill: var(--aia-cat-ear, #eda9c1); }
+.aia-cat-eye,
+.aia-cat-mouth,
+.aia-cat-whiskers { fill: none; stroke: var(--aia-cat-features, #373a52); stroke-width: 2.4; stroke-linecap: round; }
+.aia-cat-eye { animation: aiaCatBlink 5s infinite; transform-box: fill-box; transform-origin: center; }
+.aia-cat-nose { fill: #e993b0; }
+.aia-cat-blush { fill: #f0bfd0; opacity: .8; }
+.aia-cat-head { transform-box: fill-box; transform-origin: 50% 78%; }
+.aia-cat-avatar.listening .aia-cat-head { animation: aiaCatTilt 4s ease-in-out infinite; }
+.aia-cat-avatar.listening .aia-cat-tail { animation: aiaCatWag .75s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 12% 84%; }
+[data-theme="dark"] .aia-cat-fur,
+[data-theme="dark"] .aia-cat-body { --aia-cat-fur: #303449; --aia-cat-outline: #50556d; }
+[data-theme="dark"] .aia-cat-tail { --aia-cat-fur: #303449; }
+[data-theme="dark"] .aia-cat-eye,
+[data-theme="dark"] .aia-cat-mouth,
+[data-theme="dark"] .aia-cat-whiskers { --aia-cat-features: #e6e5f3; }
+[data-theme="dark"] .aia-cat-ear { --aia-cat-ear: #a781b5; }
+.aia-cat-open-indicator {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--color-action, var(--primary));
+}
+.aia-cat-button.voice-active::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--color-action, var(--primary));
+  border-radius: 50%;
+  pointer-events: none;
+  animation: aiaPulse 1.8s ease-out infinite;
+}
+.aia-voice-toggle {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-mid);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform .16s ease, background-color .16s ease, color .16s ease;
+}
+.aia-voice-toggle:hover { transform: translateY(-2px); color: var(--color-action, var(--primary)); }
+.aia-voice-toggle.active { background: var(--color-action, var(--primary)); color: #fff; border-color: var(--color-action, var(--primary)); }
+.aia-voice-toggle.error { border-color: var(--danger, #dc2626); color: var(--danger, #dc2626); }
+.aia-voice-output-toggle.muted { background: var(--surface-soft); color: var(--text-muted); }
+.aia-cat-message {
+  position: absolute;
+  right: 82px;
+  bottom: 14px;
+  z-index: 3;
+  width: min(280px, calc(100vw - 130px));
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: .48rem .7rem;
+  border: 1px solid var(--color-action-soft, var(--border-color));
+  border-radius: 14px 14px 4px 14px;
+  background: var(--surface);
+  color: var(--text-dark);
+  box-shadow: var(--shadow-md);
+  font-size: .73rem;
+  font-weight: 700;
+  line-height: 1.35;
+  animation: aiaCatPop .18s ease-out;
+}
+.aia-cat-message.error { border-color: var(--danger, #dc2626); color: var(--danger, #b91c1c); }
+[data-theme="dark"] .aia-cat-message.error { color: #fca5a5; }
+@keyframes aiaCatFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes aiaCatTilt { 0%,18%,100% { transform: rotate(0); } 28%,40% { transform: rotate(-8deg); } 52%,65% { transform: rotate(5deg); } }
+@keyframes aiaCatWag { from { transform: rotate(-12deg); } to { transform: rotate(13deg); } }
+@keyframes aiaCatBlink { 0%,44%,48%,100% { transform: scaleY(1); } 46% { transform: scaleY(.1); } }
+@keyframes aiaCatPop { from { opacity: 0; transform: translateY(4px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .aia-cat-avatar,
+  .aia-cat-eye,
+  .aia-cat-avatar.listening .aia-cat-head,
+  .aia-cat-avatar.listening .aia-cat-tail,
+  .aia-cat-button.voice-active::after,
+  .aia-cat-message { animation: none; }
+}
+[data-no-flash="true"] .aia-cat-button.voice-active::after { animation: none; }
+
 /* Panel */
 .aia-panel.pro {
   width: min(452px, 94vw);
@@ -243,8 +351,12 @@
 
 @media (max-width: 767.98px) {
   .aia-wrap { display: none; }
-  .aia-wrap.is-open {
+  .aia-wrap.is-open,
+  .aia-wrap.voice-enabled,
+  .aia-wrap.voice-error {
     display: flex;
+  }
+  .aia-wrap.is-open {
     inset: 0;
     right: auto;
     bottom: auto;
@@ -259,5 +371,5 @@
     max-height: calc(100dvh - 32px);
     min-height: 0;
   }
-  .aia-wrap.is-open .aia-fab { display: none; }
+  .aia-wrap.is-open .aia-cat-widget { display: none; }
 }

@@ -407,19 +407,14 @@
 }
 
 /* ============================================================
-   L. AI FAB khong che nut chinh cua modal
+   L. AI widget khong che nut chinh cua modal
    - --z-bubble: 9999 > --z-modal: 3000 > .st-overlay: 500
      nen nut FAB luon nam TREN cac modal → che nut "Xong" cua Settings.
-   - Chi an .aia-fab (khong an .aia-wrap) de khong mat hoi tho AI dang mo.
+   - An widget tren modal thuong; van giu meo hien khi Global Search mo.
    ============================================================ */
 @media (max-width: 1180.98px) {
-  body:has(.st-overlay) .aia-fab,
-  body:has(.modal-overlay) .aia-fab,
-  body:has(.global-search-overlay) .aia-fab {
-    display: none;
-  }
+  body:has(.st-overlay) .aia-cat-widget,
+  body:has(.modal-overlay) .aia-cat-widget { display: none; }
 }
 
-body:has(.word-modal-overlay) .aia-fab {
-  display: none;
-}
+body:has(.word-modal-overlay) .aia-cat-widget { display: none; }

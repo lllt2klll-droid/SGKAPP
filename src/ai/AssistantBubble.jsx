@@ -14,6 +14,8 @@ import aiService, { getFriendlyErrorMessage } from "./aiService.js";
 import { appEvents, AppEvents } from "../core/appEvents.js";
 import { loadSettings } from "../services/settingsStore.js";
 import { soundManager } from "../audio/soundManager.js";
+import VoiceCat from "./VoiceCat.jsx";
+import { parseVoiceCommand, stripVoicePunctuation } from "./voiceCommands.js";
 import { searchAll } from "../data/searchIndex.js";
 import { safeGetJSON, safeSetJSON, safeGetString, safeSetString, safeRemove } from "../safeStorage.js";
 import { addVocabEntry, getVocab, removeVocabEntry } from "../data/userdata.js";
@@ -165,12 +167,12 @@ const GUIDES = [
   },
   {
     id: "keys", icon: "⌨️", title: "Phím tắt toàn app", view: null,
-    desc: "Ctrl+K, Alt+K, Alt+1–8, phím đọc sách.",
-    keywords: ["phím", "tắt", "shortcut", "keyboard", "ctrl", "alt", "esc", "f1"],
+    desc: "Ctrl+K, lệnh giọng nói, Alt+K, Alt+1–8, phím đọc sách.",
+    keywords: ["phím", "tắt", "shortcut", "keyboard", "ctrl", "alt", "esc", "f1", "giọng nói", "mic"],
     steps: [
-      { t: "Chung", d: "Ctrl+K tìm toàn cục · F1 Trợ giúp · Esc đóng overlay từng lớp." },
+      { t: "Chung", d: "Ctrl+K tìm toàn cục · F1 Trợ giúp · Esc đóng overlay từng lớp. Mở Mèo AI rồi bật mic ở hàng tab, cạnh nút loa, để nói “mở thanh tìm kiếm tìm phép nhân”; chọn bằng “số 1” hoặc “thứ nhất”." },
       { t: "Điều hướng", d: "Alt+1→8: Tổng quan, Thư viện, Đọc tiếp, Đánh dấu, Từ vựng, Tìm, So sánh, Ma trận · Alt+L giáo án · Alt+Q ngân hàng · Alt+B bảng · Alt+T nhiệm vụ." },
-      { t: "Khi đọc", d: "← → lật trang · Ctrl+G nhảy trang · Ctrl+D đánh dấu · +/− zoom · f vừa khung · t mục lục · Alt+K bảng lệnh · g từ điển." },
+      { t: "Khi đọc", d: "← → lật trang · Ctrl+G nhảy trang · Ctrl+D đánh dấu · +/− zoom · f vừa khung · t mục lục · Alt+K bảng lệnh · g từ điển. Khi mic bật, nói “trang tiếp theo”, “trang trước”, “đến trang 15” hoặc “tắt nghe”." },
     ],
   },
 ];
@@ -369,6 +371,11 @@ export default function AssistantBubble({
   const [copyError, setCopyError] = useState("");
   const [listening, setListening] = useState(false);
   const [speakingId, setSpeakingId] = useState(null);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [voiceOutputMuted, setVoiceOutputMuted] = useState(false);
+  const [voiceRecognizing, setVoiceRecognizing] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const [catMessage, setCatMessage] = useState("");
 
   const wrapRef = useRef(null);
   const chatBodyRef = useRef(null);
@@ -377,6 +384,19 @@ export default function AssistantBubble({
   const activeReqRef = useRef(null);
   const versionRef = useRef(0);
   const recogRef = useRef(null);
+  const voiceRecogRef = useRef(null);
+  const voiceEnabledRef = useRef(false);
+  const voiceOutputMutedRef = useRef(false);
+  const voiceSpeakingRef = useRef(false);
+  const voiceSearchActiveRef = useRef(false);
+  const readerSpeechActiveRef = useRef(false);
+  const voiceAutoReplyRef = useRef(false);
+  const voiceRestartTimerRef = useRef(null);
+  const voiceMessageTimerRef = useRef(null);
+  const startVoiceRecognitionRef = useRef(null);
+  const sendRef = useRef(null);
+  const appContextRef = useRef(appContext);
+  appContextRef.current = appContext;
   // Chống double-send: nhánh offline không set loading nên bấm 2 chip liên tiếp
   // sẽ tính cùng `messages` cũ → mất 1 tin. Ref này khóa trong suốt send().
   const busyRef = useRef(false);
@@ -413,7 +433,16 @@ export default function AssistantBubble({
   useEffect(() => { try { safeSetString(TAB_KEY, tab); } catch {} }, [tab]);
 
   const stopSpeech = () => { try { window.speechSynthesis?.cancel?.(); } catch {} };
-  useEffect(() => () => { if (activeReqRef.current) aiService.cancelRequest(activeReqRef.current); versionRef.current += 1; try { recogRef.current?.stop?.(); } catch {} stopSpeech(); }, []);
+  useEffect(() => () => {
+    if (activeReqRef.current) aiService.cancelRequest(activeReqRef.current);
+    versionRef.current += 1;
+    voiceEnabledRef.current = false;
+    if (voiceRestartTimerRef.current) clearTimeout(voiceRestartTimerRef.current);
+    if (voiceMessageTimerRef.current) clearTimeout(voiceMessageTimerRef.current);
+    try { recogRef.current?.stop?.(); } catch {}
+    try { voiceRecogRef.current?.stop?.(); } catch {}
+    stopSpeech();
+  }, []);
   useEffect(() => {
     if (!open) return;
     const onDoc = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false); };
@@ -468,6 +497,10 @@ export default function AssistantBubble({
     setMessages(next); persist(next);
     if (!openRef.current) setUnread((u) => u + 1);
     setFollowUps(followUpsFor(extra.text, extra.retryText));
+    if (voiceAutoReplyRef.current) {
+      voiceAutoReplyRef.current = false;
+      appEvents.emit(AppEvents.VOICE_ANNOUNCE, { text: extra.text || "" });
+    }
     return next;
   };
 
@@ -575,6 +608,7 @@ export default function AssistantBubble({
       busyRef.current = false;
     }
   };
+  sendRef.current = send;
 
   const askAboutGuide = (g) => { setTab("chat"); setTimeout(() => send(`Giải thích chi tiết cho giáo viên: ${g.title} — ${g.desc}. Các bước: ${g.steps.map((s) => s.t).join("; ")}`), 60); };
 
@@ -641,6 +675,10 @@ export default function AssistantBubble({
   };
 
   const speak = (id, text) => {
+    if (voiceOutputMutedRef.current) {
+      showCatMessage("Meo! Loa AI đang tắt.");
+      return;
+    }
     const synth = (() => { try { return window.speechSynthesis; } catch { return null; } })();
     if (!synth?.speak) { setCopyError("Trình duyệt không hỗ trợ đọc to."); setTimeout(() => setCopyError(""), 2500); return; }
     try {
@@ -653,6 +691,11 @@ export default function AssistantBubble({
   };
 
   const toggleListen = () => {
+    if (voiceEnabledRef.current) {
+      setCopyError("Mèo AI đang nghe liên tục. Tắt mic trên thẻ trợ lý để dùng mic nhập một lần.");
+      setTimeout(() => setCopyError(""), 3000);
+      return;
+    }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { setCopyError("Trình duyệt chưa hỗ trợ nhập giọng nói (hãy dùng Chrome)."); setTimeout(() => setCopyError(""), 3000); return; }
     if (listening) { try { recogRef.current?.stop(); } catch {} setListening(false); return; }
@@ -660,13 +703,284 @@ export default function AssistantBubble({
       const r = new SR(); recogRef.current = r;
       r.lang = "vi-VN"; r.interimResults = false;
       r.onresult = (e) => {
-        const t = e.results?.[0]?.[0]?.transcript;
-        if (t) { setInput((v) => (v ? v + " " : "") + t); requestAnimationFrame(() => autoGrow(inputRef.current)); }
+        const transcript = stripVoicePunctuation(e.results?.[0]?.[0]?.transcript);
+        if (transcript) {
+          setInput((v) => (v ? v + " " : "") + transcript);
+          requestAnimationFrame(() => autoGrow(inputRef.current));
+        }
       };
-      r.onend = () => setListening(false); r.onerror = () => setListening(false);
+      r.onend = () => setListening(false);
+      r.onerror = (e) => {
+        setListening(false);
+        setCopyError(e?.error === "not-allowed" ? "Chưa cấp quyền micro." : "Không nhận được giọng nói. Thử lại nhé.");
+        setTimeout(() => setCopyError(""), 3000);
+      };
       r.start(); setListening(true);
-    } catch { setListening(false); }
+    } catch {
+      setListening(false);
+      setCopyError("Không thể khởi động micro. Kiểm tra quyền truy cập rồi thử lại.");
+      setTimeout(() => setCopyError(""), 3000);
+    }
   };
+
+  const showCatMessage = (message) => {
+    setCatMessage(message);
+    if (voiceMessageTimerRef.current) clearTimeout(voiceMessageTimerRef.current);
+    if (message) voiceMessageTimerRef.current = setTimeout(() => setCatMessage(""), 5000);
+  };
+
+  const scheduleVoiceRestart = () => {
+    if (voiceRestartTimerRef.current) clearTimeout(voiceRestartTimerRef.current);
+    if (!voiceEnabledRef.current || voiceSpeakingRef.current) return;
+    voiceRestartTimerRef.current = setTimeout(() => startVoiceRecognitionRef.current?.(), 450);
+  };
+
+  const stopVoiceAssistant = (message = "Meo! Đã tắt nghe.") => {
+    voiceEnabledRef.current = false;
+    voiceSpeakingRef.current = false;
+    setVoiceEnabled(false);
+    setVoiceRecognizing(false);
+    setVoiceError("");
+    if (voiceRestartTimerRef.current) clearTimeout(voiceRestartTimerRef.current);
+    try { voiceRecogRef.current?.stop(); } catch (error) {
+      console.warn("[AssistantBubble] Could not stop voice recognition:", error);
+    }
+    voiceRecogRef.current = null;
+    try { window.speechSynthesis?.cancel?.(); } catch (error) {
+      console.warn("[AssistantBubble] Could not stop speech synthesis:", error);
+    }
+    showCatMessage(message);
+  };
+
+  const speakVoicePrompt = (text) => {
+    if (voiceOutputMutedRef.current) return;
+    const synth = (() => { try { return window.speechSynthesis; } catch { return null; } })();
+    if (!synth?.speak || typeof SpeechSynthesisUtterance === "undefined") {
+      setVoiceError("Thiết bị chưa hỗ trợ đọc phản hồi bằng giọng nói; xem kết quả trên màn hình.");
+      return;
+    }
+    voiceSpeakingRef.current = true;
+    if (voiceRestartTimerRef.current) clearTimeout(voiceRestartTimerRef.current);
+    try { voiceRecogRef.current?.stop(); } catch (error) {
+      console.warn("[AssistantBubble] Could not pause voice recognition:", error);
+    }
+    const spokenText = String(text || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/[`*_>#]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 900);
+    const utterance = new SpeechSynthesisUtterance(spokenText);
+    utterance.lang = "vi-VN";
+    utterance.onend = () => {
+      voiceSpeakingRef.current = false;
+      scheduleVoiceRestart();
+    };
+    utterance.onerror = () => {
+      voiceSpeakingRef.current = false;
+      if (voiceEnabledRef.current) setVoiceError("Không đọc được phản hồi; bạn vẫn có thể xem trên màn hình.");
+      scheduleVoiceRestart();
+    };
+    try {
+      synth.cancel();
+      synth.speak(utterance);
+    } catch (error) {
+      voiceSpeakingRef.current = false;
+      setVoiceError("Không thể phát phản hồi bằng giọng nói.");
+      console.warn("[AssistantBubble] Could not speak voice response:", error);
+      scheduleVoiceRestart();
+    }
+  };
+
+  const handleVoiceCommand = (transcript) => {
+    const spokenText = stripVoicePunctuation(transcript);
+    if (!spokenText) return;
+    const command = parseVoiceCommand(spokenText, {
+      searchActive: voiceSearchActiveRef.current,
+      readerSpeaking: readerSpeechActiveRef.current,
+    });
+    if (command.type === "stop-listening") {
+      stopVoiceAssistant();
+      return;
+    }
+    if (command.type === "ignore") return;
+    if (command.type === "search-open") {
+      voiceSearchActiveRef.current = true;
+      appEvents.emit(AppEvents.OPEN_GLOBAL_SEARCH, { query: command.query, voice: true });
+      showCatMessage(command.query ? "Meo! Đang tìm…" : "Meo! Nói nội dung bạn muốn tìm.");
+      if (!command.query) speakVoicePrompt("Mình đã mở tìm kiếm. Bạn muốn tìm nội dung gì?");
+      return;
+    }
+    if (command.type === "search-query") {
+      appEvents.emit(AppEvents.GLOBAL_SEARCH_VOICE_QUERY, { query: command.query });
+      showCatMessage("Meo! Đang tìm…");
+      return;
+    }
+    if (command.type === "search-select") {
+      appEvents.emit(AppEvents.GLOBAL_SEARCH_VOICE_SELECT, { index: command.index });
+      showCatMessage(`Meo! Đang mở kết quả ${command.index + 1}…`);
+      return;
+    }
+    if (command.type === "search-close") {
+      appEvents.emit(AppEvents.GLOBAL_SEARCH_VOICE_CLOSE);
+      voiceSearchActiveRef.current = false;
+      showCatMessage("Meo! Đã đóng tìm kiếm.");
+      return;
+    }
+    if (command.type.startsWith("reader-")) {
+      if (!appContextRef.current?.currentBook) {
+        showCatMessage("Meo! Hãy mở sách trước nhé.");
+        speakVoicePrompt("Bạn hãy mở một cuốn sách trước, rồi mình sẽ chuyển trang giúp bạn.");
+        return;
+      }
+      const readerActions = {
+        "reader-next": { action: "next" },
+        "reader-previous": { action: "previous" },
+        "reader-goto-page": { action: "page", page: command.page },
+        "reader-zoom-in": { action: "zoom-in" },
+        "reader-zoom-out": { action: "zoom-out" },
+        "reader-open-toc": { action: "open-toc" },
+        "reader-close-toc": { action: "close-toc" },
+        "reader-read": { action: "read" },
+        "reader-pause": { action: "pause-reading" },
+        "reader-resume": { action: "resume-reading" },
+        "reader-stop-reading": { action: "stop-reading" },
+      };
+      const action = readerActions[command.type];
+      if (!action) return;
+      appEvents.emit(AppEvents.READER_VOICE_ACTION, action);
+      const feedback = {
+        "reader-goto-page": `Meo! Đến trang ${command.page}.`,
+        "reader-zoom-in": "Meo! Phóng to rồi.",
+        "reader-zoom-out": "Meo! Thu nhỏ rồi.",
+        "reader-open-toc": "Meo! Mở mục lục.",
+        "reader-close-toc": "Meo! Đóng mục lục.",
+        "reader-read": "Meo! Đang đọc trang.",
+        "reader-pause": "Meo! Đã tạm dừng đọc.",
+        "reader-resume": "Meo! Đọc tiếp nhé.",
+        "reader-stop-reading": "Meo! Đã dừng đọc.",
+      };
+      showCatMessage(feedback[command.type] || "Meo! Đã lật trang.");
+      return;
+    }
+
+    if (busyRef.current) {
+      showCatMessage("Meo! Mình đang trả lời yêu cầu trước đó.");
+      return;
+    }
+    voiceAutoReplyRef.current = true;
+    setTab("chat");
+    setOpen(true);
+    showCatMessage("Meo! Để mình nghĩ nhé…");
+    sendRef.current?.(spokenText);
+  };
+
+  const startVoiceRecognition = () => {
+    if (!voiceEnabledRef.current || voiceSpeakingRef.current) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      voiceEnabledRef.current = false;
+      setVoiceEnabled(false);
+      setVoiceRecognizing(false);
+      setVoiceError("Nhận dạng giọng nói không được hỗ trợ trên bản trình duyệt này.");
+      return;
+    }
+    const recognizer = new SR();
+    recognizer.lang = "vi-VN";
+    recognizer.continuous = true;
+    recognizer.interimResults = false;
+    recognizer.maxAlternatives = 1;
+    recognizer.onresult = (event) => {
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        const result = event.results[index];
+        if (result?.isFinal && result[0]?.transcript) handleVoiceCommand(result[0].transcript.trim());
+      }
+    };
+    recognizer.onerror = (event) => {
+      const fatalErrors = new Set(["not-allowed", "service-not-allowed", "audio-capture"]);
+      if (fatalErrors.has(event?.error)) {
+        voiceEnabledRef.current = false;
+        setVoiceEnabled(false);
+        setVoiceRecognizing(false);
+        setVoiceError(event.error === "not-allowed" || event.error === "service-not-allowed"
+          ? "Micro chưa được cấp quyền. Hãy cho phép micro rồi bật lại."
+          : "Không tìm thấy micro đang hoạt động.");
+      } else if (event?.error && event.error !== "no-speech" && event.error !== "aborted") {
+        setVoiceError("Nhận dạng giọng nói gặp lỗi. Hãy thử tắt rồi bật mic lại.");
+      }
+    };
+    recognizer.onend = () => {
+      if (voiceRecogRef.current === recognizer) voiceRecogRef.current = null;
+      setVoiceRecognizing(false);
+      scheduleVoiceRestart();
+    };
+    voiceRecogRef.current = recognizer;
+    try {
+      recognizer.start();
+      setVoiceRecognizing(true);
+      setVoiceError("");
+    } catch (error) {
+      voiceRecogRef.current = null;
+      voiceEnabledRef.current = false;
+      setVoiceEnabled(false);
+      setVoiceRecognizing(false);
+      setVoiceError("Không thể bật micro. Kiểm tra quyền truy cập rồi thử lại.");
+      console.warn("[AssistantBubble] Could not start voice recognition:", error);
+    }
+  };
+  startVoiceRecognitionRef.current = startVoiceRecognition;
+
+  const toggleVoiceAssistant = () => {
+    if (voiceEnabledRef.current) {
+      stopVoiceAssistant();
+      return;
+    }
+    voiceEnabledRef.current = true;
+    setVoiceEnabled(true);
+    setVoiceError("");
+    showCatMessage("Meo! Mình đang lắng nghe.");
+    startVoiceRecognition();
+  };
+
+  const toggleVoiceOutput = () => {
+    const muted = !voiceOutputMutedRef.current;
+    voiceOutputMutedRef.current = muted;
+    setVoiceOutputMuted(muted);
+    if (muted && (voiceSpeakingRef.current || speakingId !== null)) {
+      stopSpeech();
+      voiceSpeakingRef.current = false;
+      setSpeakingId(null);
+      scheduleVoiceRestart();
+    }
+    showCatMessage(muted ? "Meo! Đã tắt loa AI." : "Meo! Đã bật loa AI.");
+  };
+
+  useEffect(() => {
+    const offResults = appEvents.on(AppEvents.GLOBAL_SEARCH_VOICE_RESULTS, (detail) => {
+      if (!voiceEnabledRef.current) return;
+      voiceSearchActiveRef.current = true;
+      const results = Array.isArray(detail?.results) ? detail.results : [];
+      if (!results.length) {
+        speakVoicePrompt(`Mình chưa tìm thấy kết quả cho ${detail?.query || "từ khóa này"}. Bạn thử nói từ khác nhé.`);
+        showCatMessage("Meo! Chưa tìm thấy, thử từ khác nhé.");
+        return;
+      }
+      const items = results.map((item, index) => `Số ${index + 1}: ${item.title}${item.subtitle ? `, ${item.subtitle}` : ""}.`).join(" ");
+      const more = Number(detail?.count) > results.length ? ` Mình đọc ${results.length} kết quả đầu.` : "";
+      speakVoicePrompt(`Có ${detail.count} kết quả.${more} ${items} Bạn nói số hoặc thứ tự để chọn.`);
+      showCatMessage("Meo! Nói số thứ tự để chọn.");
+    });
+    const offSearchState = appEvents.on(AppEvents.GLOBAL_SEARCH_VOICE_STATE, (detail) => {
+      voiceSearchActiveRef.current = !!detail?.active;
+    });
+    const offAnnouncement = appEvents.on(AppEvents.VOICE_ANNOUNCE, (detail) => {
+      if (voiceEnabledRef.current && detail?.text) speakVoicePrompt(detail.text);
+    });
+    const offReaderTTSState = appEvents.on(AppEvents.READER_TTS_STATE, (detail) => {
+      readerSpeechActiveRef.current = !!detail?.active && !detail?.paused;
+    });
+    return () => { offResults(); offSearchState(); offAnnouncement(); offReaderTTSState(); };
+  }, []);
 
   const fmtTime = (at) => { try { return new Date(at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); } catch { return ""; } };
 
@@ -690,7 +1004,7 @@ export default function AssistantBubble({
   const autoGrow = (el) => { if (!el) return; el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 132) + "px"; };
 
   return (
-    <div className={`aia-wrap${open ? " is-open" : ""}`} ref={wrapRef}>
+    <div className={`aia-wrap${open ? " is-open" : ""}${voiceEnabled ? " voice-enabled" : ""}${voiceError ? " voice-error" : ""}`} ref={wrapRef}>
       {open && (
         <div id="aia-panel" role="dialog" aria-modal="true" aria-label="Trợ lý AI sư phạm"
           ref={panelRef} className={`aia-panel pro${expanded ? " expanded" : ""}`}>
@@ -713,6 +1027,20 @@ export default function AssistantBubble({
           <div className="aia-tabs" role="tablist">
             <button role="tab" aria-selected={tab === "chat"} className={`aia-tab${tab === "chat" ? " active" : ""}`} onClick={() => setTab("chat")}><MessageCircle size={14} /> Trò chuyện {messages.length > 0 && <span className="aia-tab-count">{messages.length}</span>}</button>
             <button role="tab" aria-selected={tab === "guide"} className={`aia-tab${tab === "guide" ? " active" : ""}`} onClick={() => setTab("guide")}><Compass size={14} /> Hướng dẫn app</button>
+            <button className={`aia-voice-toggle${voiceEnabled ? " active" : ""}${voiceError ? " error" : ""}`}
+              onClick={toggleVoiceAssistant}
+              title={voiceEnabled ? "Tắt nghe giọng nói" : "Bật nghe giọng nói"}
+              aria-label={voiceEnabled ? "Tắt nghe giọng nói" : "Bật nghe giọng nói"}
+              aria-pressed={voiceEnabled}>
+              {voiceEnabled ? <MicOff size={16} /> : <Mic size={16} />}
+            </button>
+            <button className={`aia-voice-toggle aia-voice-output-toggle${voiceOutputMuted ? " muted" : ""}`}
+              onClick={toggleVoiceOutput}
+              title={voiceOutputMuted ? "Bật tiếng trợ lý AI" : "Tắt tiếng trợ lý AI"}
+              aria-label={voiceOutputMuted ? "Bật tiếng trợ lý AI" : "Tắt tiếng trợ lý AI"}
+              aria-pressed={voiceOutputMuted}>
+              {voiceOutputMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </button>
             {!geminiKey && tab === "chat" && (
               <button className="aia-key-cta" onClick={onOpenSettings} title="Dán Gemini API key (miễn phí)"><Settings size={12} /> Lấy AI</button>
             )}
@@ -905,11 +1233,20 @@ export default function AssistantBubble({
         </div>
       )}
 
-      <button className={`aia-fab pro${!geminiKey && !open ? " pulse" : ""}`} onClick={() => setOpen((o) => !o)}
-        title={open ? "Đóng trợ lý (Esc)" : geminiKey ? "Trợ lý AI — hỏi & hướng dẫn app" : "Trợ lý AI — hướng dẫn app (chưa có API key)"}
-        aria-label={open ? "Đóng trợ lý" : "Mở trợ lý AI"} aria-expanded={open} aria-controls="aia-panel">
-        {open ? <X size={24} /> : <><Bot size={26} /><span className="aia-fab-spark"><Sparkles size={13} /></span>{unread > 0 && <span className="aia-badge">{unread > 9 ? "9+" : unread}</span>}</>}
-      </button>
+      <div className="aia-cat-widget">
+        {(catMessage || voiceError || voiceEnabled) && (
+          <div className={`aia-cat-message${voiceError ? " error" : ""}`} role="status" aria-live="polite">
+            {voiceError ? `Meo! ${voiceError}` : catMessage || (voiceRecognizing ? "Meo! Đang lắng nghe…" : "Meo! Đang kết nối…")}
+          </div>
+        )}
+        <button className={`aia-fab pro aia-cat-button${voiceEnabled ? " voice-active" : ""}`} onClick={() => setOpen((o) => !o)}
+          title={open ? "Đóng trợ lý (Esc)" : geminiKey ? "Mở trợ lý AI" : "Mở trợ lý AI (hướng dẫn app hoạt động offline)"}
+          aria-label={open ? "Đóng trợ lý" : "Mở trợ lý AI"} aria-expanded={open} aria-controls="aia-panel">
+          <VoiceCat listening={voiceEnabled && voiceRecognizing} />
+          <span className="aia-cat-open-indicator" aria-hidden="true">{open ? <X size={12} /> : <Sparkles size={12} />}</span>
+          {unread > 0 && <span className="aia-badge">{unread > 9 ? "9+" : unread}</span>}
+        </button>
+      </div>
     </div>
   );
 }

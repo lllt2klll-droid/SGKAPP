@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+  <title id="title">Mèo trợ lý AI nói chuyện — xem trước theme sáng và tối</title>
+  <desc id="desc">Hai mockup tab Nói với AI. Mèo trắng trong theme sáng, mèo đen trong theme tối, có chuyển động nhẹ và danh sách kết quả tìm kiếm đánh số để chọn bằng giọng nói.</desc>
+  <defs>
+    <linearGradient id="page" x2="1" y2="1"><stop stop-color="#f7f5ff"/><stop offset="1" stop-color="#edf4ff"/></linearGradient>
+    <linearGradient id="violet" x2="1" y2="1"><stop stop-color="#9a72ff"/><stop offset="1" stop-color="#6752e8"/></linearGradient>
+    <linearGradient id="aura" x2="1" y2="1"><stop stop-color="#bca7ff"/><stop offset=".52" stop-color="#8ecfff"/><stop offset="1" stop-color="#91ebdc"/></linearGradient>
+    <linearGradient id="darkCard" x2="0" y2="1"><stop stop-color="#202238"/><stop offset="1" stop-color="#171a2c"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-15%" width="140%" height="145%"><feDropShadow dx="0" dy="14" stdDeviation="17" flood-color="#28305d" flood-opacity=".15"/></filter>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="13"/></filter>
+    <style>
+      .idle { animation: float 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .tail { animation: swish 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 12% 80%; }
+      .halo { animation: breathe 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+      .blink { animation: blink 4.8s infinite; transform-box: fill-box; transform-origin: center; }
+      .wave { animation: wave 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+      @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+      @keyframes swish { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(9deg) } }
+      @keyframes breathe { 0% { transform: scale(.88); opacity:.65 } 75%,100% { transform: scale(1.13); opacity:0 } }
+      @keyframes blink { 0%,44%,48%,100% { transform: scaleY(1) } 46% { transform: scaleY(.1) } }
+      @keyframes wave { from { transform: scaleY(.65) } to { transform: scaleY(1.25) } }
+      @media (prefers-reduced-motion: reduce) {
+        .idle,.tail,.halo,.blink,.wave { animation: none }
+      }
+      text { font-family: "Segoe UI", Arial, sans-serif }
+    </style>
+  </defs>
+  <rect width="1200" height="820" rx="30" fill="url(#page)"/>
+  <text x="54" y="58" fill="#222343" font-size="27" font-weight="700">TRỢ LÝ MÈO AI · XEM TRƯỚC THIẾT KẾ</text>
+  <text x="54" y="86" fill="#6f7691" font-size="14">Một nhân vật, hai diện mạo theo theme · nghe lệnh, tìm kết quả, chọn bằng giọng nói</text>
+
+  <!-- Light theme mockup -->
+  <rect x="48" y="116" width="536" height="656" rx="25" fill="#fff" filter="url(#shadow)"/>
+  <rect x="48" y="116" width="536" height="76" rx="25" fill="#fcfbff"/>
+  <path d="M48 168h536v24H48z" fill="#fcfbff"/>
+  <circle cx="87" cy="154" r="22" fill="#eee9ff"/>
+  <text x="87" y="161" text-anchor="middle" fill="#7758e8" font-size="20">✦</text>
+  <text x="121" y="151" fill="#252744" font-size="15" font-weight="700">Mèo AI</text>
+  <circle cx="126" cy="170" r="4" fill="#35bd89"/>
+  <text x="137" y="174" fill="#7a809a" font-size="11">Đang ở Tổng quan · sẵn sàng nghe</text>
+  <rect x="432" y="137" width="127" height="34" rx="17" fill="#f3f1fa"/>
+  <circle cx="449" cy="154" r="5" fill="#49c994"/>
+  <text x="461" y="158" fill="#626982" font-size="10" font-weight="600">MIC ĐANG BẬT</text>
+  <rect x="68" y="203" width="496" height="39" rx="19" fill="#f4f2fa"/>
+  <text x="145" y="228" text-anchor="middle" fill="#6b7088" font-size="12">◉ Trò chuyện</text>
+  <text x="298" y="228" text-anchor="middle" fill="#6b7088" font-size="12">◇ Hướng dẫn app</text>
+  <rect x="407" y="207" width="148" height="31" rx="16" fill="#e9e1ff"/>
+  <text x="481" y="228" text-anchor="middle" fill="#6548d8" font-size="12" font-weight="700">♫ Nói với AI</text>
+
+  <rect x="68" y="258" width="496" height="489" rx="20" fill="#faf9ff"/>
+  <text x="316" y="289" text-anchor="middle" fill="#323550" font-size="16" font-weight="700">Chào bạn, mình là Miu!</text>
+  <text x="316" y="310" text-anchor="middle" fill="#7c829b" font-size="11">Bạn cứ nói tự nhiên — mình sẽ tìm và mở giúp bạn</text>
+
+  <!-- light cat aura and rings -->
+  <circle class="halo" cx="316" cy="407" r="82" fill="none" stroke="#9d85ff" stroke-width="2"/>
+  <circle cx="316" cy="407" r="70" fill="#eeeaff"/>
+  <circle cx="316" cy="407" r="59" fill="url(#aura)" opacity=".32"/>
+  <g class="idle">
+    <path class="tail" d="M351 446c27 11 35 33 21 47-8 8-20 7-25 0" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cx="314" cy="447" rx="42" ry="31" fill="#fff" stroke="#e4e6f0" stroke-width="1.5"/>
+    <path d="M280 396 284 357 312 377 339 357 351 399Z" fill="#fff" stroke="#e4e6f0" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m291 378 14 10-17 1zm45 0-14 10 17 1z" fill="#f1aac4"/>
+    <ellipse cx="316" cy="405" rx="43" ry="37" fill="#fff" stroke="#e4e6f0" stroke-width="2"/>
+    <path class="blink" d="M295 406q6-7 12 0" fill="none" stroke="#33364f" stroke-width="3" stroke-linecap="round"/>
+    <path class="blink" d="M326 406q6-7 12 0" fill="none" stroke="#33364f" stroke-width="3" stroke-linecap="round"/>
+    <path d="m310 416 6 5 6-5q-6-4-12 0" fill="#ed8eab"/>
+    <path d="M316 421q-5 7-11 2m11-2q5 7 11 2" fill="none" stroke="#555871" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M278 412h-20m21 7-19 4m92-11h20m-21 7 19 4" fill="none" stroke="#bac0d1" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="294" cy="418" r="4" fill="#f4c8d8" opacity=".8"/><circle cx="338" cy="418" r="4" fill="#f4c8d8" opacity=".8"/>
+    <path d="M298 445q18-10 36 0" fill="none" stroke="#f0edf5" stroke-width="2"/>
+  </g>
+  <text x="316" y="489" text-anchor="middle" fill="#694cdb" font-size="11" font-weight="700">ĐANG NGHE BẠN NÓI…</text>
+  <g fill="url(#violet)">
+    <rect class="wave" x="257" y="503" width="4" height="9" rx="2"/><rect class="wave" x="267" y="500" width="4" height="16" rx="2" style="animation-delay:.1s"/>
+    <rect class="wave" x="277" y="496" width="4" height="24" rx="2" style="animation-delay:.2s"/><rect class="wave" x="287" y="501" width="4" height="14" rx="2" style="animation-delay:.3s"/>
+    <rect class="wave" x="297" y="493" width="4" height="30" rx="2" style="animation-delay:.4s"/><rect class="wave" x="307" y="498" width="4" height="20" rx="2" style="animation-delay:.5s"/>
+    <rect class="wave" x="317" y="491" width="4" height="34" rx="2" style="animation-delay:.2s"/><rect class="wave" x="327" y="499" width="4" height="18" rx="2" style="animation-delay:.1s"/>
+    <rect class="wave" x="337" y="495" width="4" height="26" rx="2" style="animation-delay:.35s"/><rect class="wave" x="347" y="501" width="4" height="14" rx="2" style="animation-delay:.15s"/>
+    <rect class="wave" x="357" y="503" width="4" height="9" rx="2"/>
+  </g>
+  <rect x="91" y="540" width="450" height="46" rx="14" fill="#fff" stroke="#e7e4f2"/>
+  <text x="110" y="559" fill="#9297aa" font-size="9" font-weight="700">BẠN VỪA NÓI</text>
+  <text x="110" y="577" fill="#424761" font-size="12">“Tìm bài Phép nhân lớp 3”</text>
+  <text x="92" y="610" fill="#777d95" font-size="10" font-weight="700">KẾT QUẢ · NÓI “SỐ…” HOẶC “THỨ…” ĐỂ CHỌN</text>
+  <rect x="91" y="621" width="450" height="33" rx="10" fill="#f0ebff"/>
+  <circle cx="110" cy="637" r="11" fill="url(#violet)"/><text x="110" y="641" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">1</text>
+  <text x="130" y="641" fill="#403a5c" font-size="11" font-weight="600">Phép nhân — Toán 3, tập một</text>
+  <rect x="91" y="660" width="450" height="33" rx="10" fill="#fff" stroke="#eeedf4"/>
+  <circle cx="110" cy="676" r="11" fill="#e8e5f2"/><text x="110" y="680" text-anchor="middle" fill="#676d86" font-size="10" font-weight="700">2</text>
+  <text x="130" y="680" fill="#555b75" font-size="11">Bảng nhân — Toán 3, tập một</text>
+  <text x="316" y="724" text-anchor="middle" fill="#7d8298" font-size="10">Nói “thứ nhất” · “số 2” · “mở kết quả 1”</text>
+
+  <!-- Dark theme mockup -->
+  <rect x="616" y="116" width="536" height="656" rx="25" fill="url(#darkCard)" filter="url(#shadow)"/>
+  <rect x="616" y="116" width="536" height="76" rx="25" fill="#24273c"/>
+  <path d="M616 168h536v24H616z" fill="#24273c"/>
+  <circle cx="655" cy="154" r="22" fill="#393252"/>
+  <text x="655" y="161" text-anchor="middle" fill="#c0acff" font-size="20">✦</text>
+  <text x="689" y="151" fill="#f3f2ff" font-size="15" font-weight="700">Mèo AI</text>
+  <circle cx="694" cy="170" r="4" fill="#47d5a0"/>
+  <text x="705" y="174" fill="#a8acc4" font-size="11">Đang ở Tổng quan · sẵn sàng nghe</text>
+  <rect x="1000" y="137" width="127" height="34" rx="17" fill="#30334a"/>
+  <circle cx="1017" cy="154" r="5" fill="#49d6a0"/>
+  <text x="1029" y="158" fill="#c5c8da" font-size="10" font-weight="600">MIC ĐANG BẬT</text>
+  <rect x="636" y="203" width="496" height="39" rx="19" fill="#292c40"/>
+  <text x="713" y="228" text-anchor="middle" fill="#aeb2c8" font-size="12">◉ Trò chuyện</text>
+  <text x="866" y="228" text-anchor="middle" fill="#aeb2c8" font-size="12">◇ Hướng dẫn app</text>
+  <rect x="975" y="207" width="148" height="31" rx="16" fill="#453969"/>
+  <text x="1049" y="228" text-anchor="middle" fill="#d2c4ff" font-size="12" font-weight="700">♫ Nói với AI</text>
+
+  <rect x="636" y="258" width="496" height="489" rx="20" fill="#202338"/>
+  <text x="884" y="289" text-anchor="middle" fill="#f0efff" font-size="16" font-weight="700">Chào bạn, mình là Miu!</text>
+  <text x="884" y="310" text-anchor="middle" fill="#a5abc1" font-size="11">Bạn cứ nói tự nhiên — mình sẽ tìm và mở giúp bạn</text>
+
+  <!-- dark cat aura and rings -->
+  <circle class="halo" cx="884" cy="407" r="82" fill="none" stroke="#a98bff" stroke-width="2"/>
+  <circle cx="884" cy="407" r="70" fill="#302d4a"/>
+  <circle cx="884" cy="407" r="59" fill="url(#aura)" opacity=".26"/>
+  <g class="idle">
+    <path class="tail" d="M919 446c27 11 35 33 21 47-8 8-20 7-25 0" fill="none" stroke="#33364d" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cx="882" cy="447" rx="42" ry="31" fill="#303449" stroke="#4b5066" stroke-width="1.5"/>
+    <path d="M848 396 852 357 880 377 907 357 919 399Z" fill="#303449" stroke="#4b5066" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m859 378 14 10-17 1zm45 0-14 10 17 1z" fill="#ad83b5"/>
+    <ellipse cx="884" cy="405" rx="43" ry="37" fill="#303449" stroke="#4b5066" stroke-width="2"/>
+    <path class="blink" d="M863 406q6-7 12 0" fill="none" stroke="#f1efff" stroke-width="3" stroke-linecap="round"/>
+    <path class="blink" d="M894 406q6-7 12 0" fill="none" stroke="#f1efff" stroke-width="3" stroke-linecap="round"/>
+    <path d="m878 416 6 5 6-5q-6-4-12 0" fill="#e99cb9"/>
+    <path d="M884 421q-5 7-11 2m11-2q5 7 11 2" fill="none" stroke="#d3d5e5" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M846 412h-20m21 7-19 4m92-11h20m-21 7 19 4" fill="none" stroke="#777e98" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="862" cy="418" r="4" fill="#976c8e" opacity=".9"/><circle cx="906" cy="418" r="4" fill="#976c8e" opacity=".9"/>
+    <path d="M866 445q18-10 36 0" fill="none" stroke="#454a60" stroke-width="2"/>
+  </g>
+  <text x="884" y="489" text-anchor="middle" fill="#c0acff" font-size="11" font-weight="700">ĐANG NGHE BẠN NÓI…</text>
+  <g fill="#a790ff">
+    <rect class="wave" x="825" y="503" width="4" height="9" rx="2"/><rect class="wave" x="835" y="500" width="4" height="16" rx="2" style="animation-delay:.1s"/>
+    <rect class="wave" x="845" y="496" width="4" height="24" rx="2" style="animation-delay:.2s"/><rect class="wave" x="855" y="501" width="4" height="14" rx="2" style="animation-delay:.3s"/>
+    <rect class="wave" x="865" y="493" width="4" height="30" rx="2" style="animation-delay:.4s"/><rect class="wave" x="875" y="498" width="4" height="20" rx="2" style="animation-delay:.5s"/>
+    <rect class="wave" x="885" y="491" width="4" height="34" rx="2" style="animation-delay:.2s"/><rect class="wave" x="895" y="499" width="4" height="18" rx="2" style="animation-delay:.1s"/>
+    <rect class="wave" x="905" y="495" width="4" height="26" rx="2" style="animation-delay:.35s"/><rect class="wave" x="915" y="501" width="4" height="14" rx="2" style="animation-delay:.15s"/>
+    <rect class="wave" x="925" y="503" width="4" height="9" rx="2"/>
+  </g>
+  <rect x="659" y="540" width="450" height="46" rx="14" fill="#2c3046" stroke="#41455c"/>
+  <text x="678" y="559" fill="#9ea4bd" font-size="9" font-weight="700">BẠN VỪA NÓI</text>
+  <text x="678" y="577" fill="#e5e5f1" font-size="12">“Tìm bài Phép nhân lớp 3”</text>
+  <text x="660" y="610" fill="#a6abc2" font-size="10" font-weight="700">KẾT QUẢ · NÓI “SỐ…” HOẶC “THỨ…” ĐỂ CHỌN</text>
+  <rect x="659" y="621" width="450" height="33" rx="10" fill="#393353"/>
+  <circle cx="678" cy="637" r="11" fill="url(#violet)"/><text x="678" y="641" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">1</text>
+  <text x="698" y="641" fill="#eeeaff" font-size="11" font-weight="600">Phép nhân — Toán 3, tập một</text>
+  <rect x="659" y="660" width="450" height="33" rx="10" fill="#282c40" stroke="#3b3f55"/>
+  <circle cx="678" cy="676" r="11" fill="#41465e"/><text x="678" y="680" text-anchor="middle" fill="#d8daea" font-size="10" font-weight="700">2</text>
+  <text x="698" y="680" fill="#c8cadd" font-size="11">Bảng nhân — Toán 3, tập một</text>
+  <text x="884" y="724" text-anchor="middle" fill="#a6abc2" font-size="10">Nói “thứ nhất” · “số 2” · “mở kết quả 1”</text>
+
+  <text x="316" y="798" text-anchor="middle" fill="#6f7390" font-size="11" font-weight="700">THEME SÁNG · MÈO TRẮNG</text>
+  <text x="884" y="798" text-anchor="middle" fill="#6f7390" font-size="11" font-weight="700">THEME TỐI · MÈO ĐEN</text>
+</svg>

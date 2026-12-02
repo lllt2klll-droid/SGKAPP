@@ -1681,6 +1681,47 @@ export default function BookReader({
     [numPages, pageNum],
   );
 
+  useEffect(() => appEvents.on(AppEvents.READER_VOICE_ACTION, (detail) => {
+    if (detail?.action === "next") {
+      goToPage(pageNum + (twoPageMode ? 2 : 1));
+    } else if (detail?.action === "previous") {
+      goToPage(pageNum - (twoPageMode ? 2 : 1));
+    } else if (detail?.action === "page") {
+      const printedPage = Number(detail.page);
+      if (Number.isInteger(printedPage) && printedPage > 0) goToPage(printedPage + 1);
+    } else if (detail?.action === "zoom-in") {
+      manualZoomRef.current = true;
+      setZoom((value) => zoomInHelper(value));
+    } else if (detail?.action === "zoom-out") {
+      manualZoomRef.current = true;
+      setZoom((value) => zoomOutHelper(value));
+    } else if (detail?.action === "open-toc") {
+      setTocCollapsed(false);
+    } else if (detail?.action === "close-toc") {
+      setTocCollapsed(true);
+    } else if (detail?.action === "read") {
+      if (!ttsActive || ttsPaused) handleTTS();
+    } else if (detail?.action === "pause-reading") {
+      if (ttsActive && !ttsPaused) {
+        window.speechSynthesis.pause();
+        setTtsPaused(true);
+      }
+    } else if (detail?.action === "resume-reading") {
+      if (ttsActive && ttsPaused) {
+        window.speechSynthesis.resume();
+        setTtsPaused(false);
+      } else if (!ttsActive) {
+        handleTTS();
+      }
+    } else if (detail?.action === "stop-reading") {
+      stopTTS();
+    }
+  }), [goToPage, pageNum, twoPageMode, ttsActive, ttsPaused]);
+
+  useEffect(() => {
+    appEvents.emit(AppEvents.READER_TTS_STATE, { active: ttsActive, paused: ttsPaused });
+  }, [ttsActive, ttsPaused]);
+
   const lastOpenRequestRef = useRef(openRequestId);
   useLayoutEffect(() => {
     if (lastOpenRequestRef.current === openRequestId) return;
@@ -3245,7 +3286,11 @@ export default function BookReader({
       setTimeout(() => { if (ttsWaitRef.current === cleanup) cleanup(); }, 4000);
     });
   // Cleanup TTS wait if component unmounts before voices load
-  useEffect(() => () => { if (ttsWaitRef.current) ttsWaitRef.current(); try{ window.speechSynthesis?.cancel(); }catch{} }, []);
+  useEffect(() => () => {
+    if (ttsWaitRef.current) ttsWaitRef.current();
+    try { window.speechSynthesis?.cancel(); } catch {}
+    appEvents.emit(AppEvents.READER_TTS_STATE, { active: false, paused: false });
+  }, []);
 
   const handleTTS = () => {
     if (!speechOk()) {

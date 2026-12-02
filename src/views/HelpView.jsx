@@ -421,8 +421,8 @@ const MODULES = [
     color: "#475569",
     summary: "Ctrl+K tìm toàn cục, Alt+K bảng lệnh khi đọc, Alt+1–8 điều hướng, hàng chím phím đọc sách — đổi được.",
     steps: [
-      { id: "sh1", t: "Chung & điều hướng", d: "Ctrl+K tìm kiếm toàn cục · F1 mở Trợ giúp · Esc đóng overlay từng lớp. Alt+1→8: Tổng quan, Thư viện, Tiếp tục đọc, Đánh dấu, Từ vựng, Tìm, So sánh, Ma trận; Alt+L Giáo án, Alt+A Hoạt động, Alt+W Phiếu, Alt+Q Ngân hàng, Alt+B Bảng trắng, Alt+T Nhiệm vụ." },
-      { id: "sh2", t: "Khi đọc sách", d: "← → lật trang · Ctrl+G nhảy trang · Ctrl+D đánh dấu · + / − zoom · f vừa khung · t mục lục · Alt+K bảng lệnh · Ctrl+Shift+C hỏi AI · Ctrl+Shift+X quét vùng · Ctrl+Shift+V đọc to · g từ điển." },
+      { id: "sh1", t: "Chung & điều hướng", d: "Ctrl+K tìm kiếm toàn cục · F1 mở Trợ giúp · Esc đóng overlay từng lớp. Mở Mèo AI rồi bật mic cạnh nút loa trên hàng tab để tìm bằng giọng nói; nói “số 1” hoặc “thứ nhất” để mở kết quả. Nút loa tắt/bật tiếng phản hồi của trợ lý. Alt+1→8: Tổng quan, Thư viện, Tiếp tục đọc, Đánh dấu, Từ vựng, Tìm, So sánh, Ma trận; Alt+L Giáo án, Alt+A Hoạt động, Alt+W Phiếu, Alt+Q Ngân hàng, Alt+B Bảng trắng, Alt+T Nhiệm vụ." },
+      { id: "sh2", t: "Khi đọc sách", d: "← → lật trang · Ctrl+G nhảy trang · Ctrl+D đánh dấu · + / − zoom · f vừa khung · t mục lục · Alt+K bảng lệnh · Ctrl+Shift+C hỏi AI · Ctrl+Shift+X quét vùng · Ctrl+Shift+V đọc to · g từ điển. Khi mic bật, nói “trang tiếp theo”, “trang trước”, “đến trang 15”, “phóng to”, “mở mục lục” hoặc “đọc trang này”. Khi sách đang đọc, nói “Mèo, dừng đọc” hoặc “Mèo, tạm dừng đọc” để ngắt giọng đọc; nói “tiếp tục đọc” để phát lại. Nhập giọng nói vào khung chat chỉ chèn lời được nhận diện, không tự thêm dấu câu." },
       { id: "sh3", t: "Đổi phím yêu thích", d: "Cài đặt → Phím tắt → sửa combo bất kỳ; các hint Ctrl+K/Esc trong app tự đổi theo (macOS dùng Cmd thay Ctrl)." },
     ],
     cta: { label: "Mở Cài đặt → Phím tắt", view: null, action: "settings", section: "keyboard" },
