@@ -24,7 +24,8 @@ jobs:
         run: npm ci
 
       - name: Build NSIS Setup
-        run: npm run dist:win
+        # --publish never: chặn implicit publish của electron-builder trên CI
+        run: npm run build && npx electron-builder --win nsis --publish never
 
       - name: Read version
         id: ver
