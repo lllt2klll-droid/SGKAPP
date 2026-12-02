@@ -1,0 +1,58 @@
+name: Build NSIS Setup and upload to release
+
+# Build bản Setup (NSIS) trên GitHub Actions rồi tự upload vào release
+# trên repo book-update. Dùng khi máy local bị Smart App Control chặn
+# chạy file stub để sinh uninstaller.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-setup:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build NSIS Setup
+        run: npm run dist:win
+
+      - name: Read version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload Setup to book-update release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.BOOK_UPDATE_TOKEN }}
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $file = "release\windows\SGK-Teacher-Workspace-Setup-$v.exe"
+          if (-not (Test-Path $file)) { throw "Not found: $file" }
+          # Đổi tên asset theo quy ước: dấu chấm, khớp link trên landing page
+          $renamed = "release\windows\SGK.Teacher.Workspace.Setup.$v.exe"
+          Copy-Item $file $renamed -Force
+          $gh = "gh"
+          # Xóa asset cũ (nếu có) rồi upload bản mới
+          $assets = gh api "repos/lllt2klll-droid/book-update/releases/tags/v$v" --jq '.assets[] | select(.name=="SGK.Teacher.Workspace.Setup.'$v'.exe") | .id'
+          foreach ($id in $assets) { gh api -X DELETE "repos/lllt2klll-droid/book-update/releases/assets/$id" }
+          gh release upload "v$v" $renamed --repo lllt2klll-droid/book-update --clobber
+
+      - name: Upload build artifact (backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sgk-setup-${{ steps.ver.outputs.version }}
+          path: release/windows/SGK-Teacher-Workspace-Setup-*.exe
+          if-no-files-found: error
